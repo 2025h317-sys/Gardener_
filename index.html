@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Gardener · 진로 시야 확장 앱</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="진로 분야 70% + 다른 분야 30%로 시야를 넓히는 학생용 프로토타입">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5ef;--sf:#fff;--tx:#23302a;--mu:#62736a;--ln:#d5dfd2;--g:#2c6a4a;--gs:#dcebe0;--b:#b8437a;--bs:#f6e0ec;--w:#a8741f;--ws:#f5ead0}
+@media(prefers-color-scheme:dark){:root{--bg:#141c17;--sf:#1d2822;--tx:#e6eee8;--mu:#9bb0a3;--ln:#33443a;--g:#7fcf9f;--gs:#243a2e;--b:#f08fbd;--bs:#3a2230;--w:#e3b765;--ws:#3a3220}}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.3;margin:0}
+h1{font-size:1.7rem}h2{font-size:1.3rem;margin-bottom:.4rem}h3{font-size:1.05rem}
+main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0 12px}
+header small{color:var(--mu)}
+nav{display:flex;gap:4px;position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--ln);overflow-x:auto}
+nav button{flex:1;white-space:nowrap;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--mu);font:inherit;font-weight:500;cursor:pointer}
+nav button[aria-selected=true]{background:var(--g);color:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:12px 0}
+.card.other{border-color:var(--b);border-width:2px}
+.card.mine{border-left:6px solid var(--g)}
+.tag{display:inline-block;font-size:.8rem;padding:1px 10px;border-radius:99px;background:var(--gs);color:var(--g);margin:0 4px 4px 0}
+.tag.o{background:var(--bs);color:var(--b)}
+.why{font-size:.88rem;color:var(--mu);margin:6px 0}
+.btn{border:1px solid var(--g);background:var(--g);color:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:var(--g)}
+.btn.sm{padding:4px 10px;font-size:.88rem}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:4px 12px;margin:0 6px 6px 0;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--g);color:var(--bg);border-color:var(--g)}
+input[type=text],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--ln);border-radius:10px;background:var(--sf)}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-weight:500;margin:12px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meter{height:10px;border-radius:99px;background:var(--gs);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--g)}
+.m3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.m3 .card{margin:0}
+.big{font-family:"Gowun Batang",serif;font-size:2rem;font-weight:700;line-height:1.1}
+.note{background:var(--ws);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:.92rem}
+ul{padding-left:1.2rem;margin:.4rem 0}
+.mu{color:var(--mu);font-size:.9rem}
+.ratio{display:flex;align-items:center;gap:12px}
+.ratio input{flex:1;accent-color:var(--g)}
+
+.panel{padding:4px 16px}.mrow{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--ln)}.mrow:first-child{border-top:0}
+.mh{display:flex;flex-direction:column}
+.lead{font-family:"Gowun Batang",serif;font-size:1.25rem;margin:0 0 6px}.lead b{font-size:1.8rem;color:var(--g)}
+.dots{display:flex;gap:6px;margin:4px 0 8px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--ln)}.dots i.on{background:var(--b)}
+.plain{list-style:none;padding:0}.plain li{padding:6px 0;border-top:1px dashed var(--ln)}
+.steps{list-style:none;display:flex;gap:6px;padding:0;margin:6px 0;flex-wrap:wrap}.steps li{flex:1;min-width:110px;padding:8px;border:1px solid var(--ln);border-radius:10px;font-size:.9rem;color:var(--mu)}
+.steps li.done{background:var(--gs);border-color:var(--g);color:var(--tx)}.steps i{display:inline-block;width:18px;font-style:normal;color:var(--g)}
+@media(max-width:560px){.mrow{grid-template-columns:1fr;gap:6px}.mh{flex-direction:row;gap:8px;align-items:baseline}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🌱 Gardener</h1><small>진로 시야 확장</small></header>
+<nav id="nav" role="tablist"></nav>
+<div id="view" aria-live="polite"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== 배포 설정: Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 값을 넣으세요 ===== */
+const FBC={apiKey:"",authDomain:"",projectId:"",appId:""};
+const JOIN_CODE=""; // 입장 코드. 비워 두면 코드 없이 입장
+let U=null,auth,db,ready=false,ERR='',PEND=false,POOL=[],INV=[];const REAL=[];
+/* ===== 데이터 ===== */
+const F={
+sci:{n:'자연과학',x:0,y:0},eng:{n:'공학·IT',x:1.2,y:.3},med:{n:'의학·생명',x:.2,y:1.2},
+env:{n:'환경·지구',x:.9,y:1.1},eco:{n:'경제·경영',x:2,y:.8},edu:{n:'교육',x:2.6,y:1.2},
+soc:{n:'사회·법',x:2.4,y:1.8},hum:{n:'인문·철학',x:2.8,y:2.6},art:{n:'예술·디자인',x:1.8,y:2.8}};
+const IT=[
+['sci','블랙홀 사진은 어떻게 찍었을까','관측 데이터를 합성하는 과정','우주 데이터 관측 해석'],
+['sci','소리가 눈에 보이는 실험','진동과 파동 패턴','파동 실험 패턴'],
+['sci','가장 작은 것의 규칙','입자와 대칭성','입자 대칭 수학'],
+['eng','추천 알고리즘이 나를 가두는 법','필터 버블의 구조','알고리즘 필터버블 데이터'],
+['eng','AI는 왜 그럴듯하게 틀릴까','할루시네이션의 원인','AI 할루시네이션 검증'],
+['eng','센서 하나로 만든 스마트 화분','마이크로컨트롤러 입문','센서 제어 설계'],
+['med','장내 미생물과 기분의 관계','장-뇌 축 연구','미생물 뇌 건강'],
+['med','의료 AI 진단의 책임은 누구에게','기술과 윤리가 만나는 곳','진단 윤리 AI'],
+['med','수면이 기억을 만드는 방식','잠자는 동안 일어나는 일','수면 기억 뇌'],
+['env','도시 열섬을 식히는 설계','녹지와 건물 배치','도시 설계 기후'],
+['env','탄소 배출권 시장의 빈틈','환경 문제를 가격으로 푸는 시도','탄소 시장 정책'],
+['env','갯벌이 사라지면 생기는 일','생태계 서비스의 가치','생태계 서비스 가치'],
+['eco','왜 사람들은 손해를 피하려 할까','행동경제학의 기본','행동 심리 선택'],
+['eco','알고리즘 가격과 소비자 선택','추천이 가격에 미치는 영향','알고리즘 가격 선택'],
+['eco','작은 가게의 데이터 경영','데이터로 재고를 줄이기','데이터 경영 소상공인'],
+['edu','잘 가르친다는 것의 과학','학습 과학 연구','학습 과학 평가'],
+['edu','평가가 학습을 바꾼다','과정 중심 평가 사례','과정 평가 설계'],
+['edu','교실의 AI 도구 설계','학생이 판단하는 도구','AI 교육 도구 판단'],
+['soc','필터 버블과 민주주의','정보 환경이 여론에 주는 영향','필터버블 여론 정책'],
+['soc','AI 시대의 저작권','학습 데이터는 누구의 것인가','저작권 AI 법'],
+['soc','학교 안의 개인정보','동의는 어떻게 받아야 하나','개인정보 동의 법'],
+['hum','내가 판단한다는 것은','자율성과 책임에 대한 질문','판단 자율 윤리'],
+['hum','번역이 바꾸는 의미','언어와 사고의 관계','언어 사고 번역'],
+['hum','역사는 누가 기록하는가','사료 비판 입문','사료 기록 비판'],
+['art','데이터를 그림으로 바꾸기','시각화 디자인 원리','데이터 시각화 디자인'],
+['art','넛지 디자인의 윤리','화면이 사람을 움직이는 방법','넛지 화면 윤리'],
+['art','색이 감정에 미치는 영향','색채 심리','색채 감정 심리']
+].map((a,i)=>({id:i,f:a[0],t:a[1],d:a[2],kw:a[3].split(' ')}));
+const SEEDS=[
+['AI 할루시네이션 검증 도구','eng,hum','AI 할루시네이션 검증 윤리','근거,실험'],
+['필터 버블 시각화','eng,soc,art','알고리즘 필터버블 데이터 시각화','근거,인터뷰'],
+['수면과 학습 효율','med,edu','수면 기억 학습 뇌','근거'],
+['도시 열섬과 건강','env,med','도시 설계 기후 건강','근거,실험,인터뷰'],
+['학교 앱 개인정보','soc,eng','개인정보 동의 앱','근거'],
+['넛지와 소비 선택','art,eco','넛지 소비 선택 화면','']
+].map(a=>({t:a[0],tags:a[1].split(','),kw:a[2].split(' '),steps:a[3]?a[3].split(','):[]}));
+const FR=[['씨앗A','art'],['씨앗B','soc'],['씨앗C','med'],['씨앗D','hum'],['씨앗E','eco'],['씨앗F','sci']];
+const STEPS=['근거 자료 찾기','인터뷰','실험·조사','결과 정리'];
+const STEPK=['근거','인터뷰','실험','정리'];
+
+/* ===== 상태 ===== */
+const D0={career:'',ratio:70,interests:[],feed:[],opened:[],clicks:{all:0,other:0},explored:[],links:{},dismissed:{},
+ topic:{t:'',tags:[],kw:'',steps:[]},hist:[],team:[],survey:{pre:null,post:null},tab:'feed',open:{},liked:[],teamMode:'all',consent:false,nick:'',pool:false};
+const fresh=()=>JSON.parse(JSON.stringify(D0));
+let S=fresh(),tm;
+const ALL=()=>SEEDS.concat(REAL);
+const save=()=>{if(!U||!S.consent)return;clearTimeout(tm);tm=setTimeout(()=>{const {tab,open,...r}=S;db.doc('users/'+U.uid).set(r).catch(e=>console.warn(e))},800)};
+function pubTopic(){if(!U)return;const T=S.topic;db.doc('topics/'+U.uid).set({t:T.t.slice(0,120),tags:T.tags,kw:T.kw.slice(0,200),steps:T.steps,at:Date.now()}).catch(console.warn)}
+async function loadTeam(){
+ const p=await db.collection('pool').limit(60).get();POOL=p.docs.filter(d=>d.id!==U.uid).map(d=>({id:d.id,...d.data()}));
+ const q=await Promise.all([db.collection('invites').where('to','==',U.uid).get(),db.collection('invites').where('from','==',U.uid).get()]);
+ INV=q[0].docs.concat(q[1].docs).map(d=>({id:d.id,...d.data()}));
+}
+async function pull(){
+ const d=await db.doc('users/'+U.uid).get();
+ S=Object.assign(fresh(),d.exists?d.data():{});
+ if(!S.consent&&PEND){S.consent=true;S.consentAt=Date.now()}
+ if(!S.nick)S.nick='씨앗'+Math.random().toString(36).slice(2,5);
+ if(!S.consent)return;
+ if(S.career&&!S.feed.length)gen();else save();
+ const t=await db.collection('topics').limit(300).get();REAL.length=0;
+ t.docs.forEach(x=>{if(x.id!==U.uid){const q=x.data();REAL.push({t:q.t,tags:q.tags||[],kw:words(q.t,q.kw||''),steps:q.steps||[]})}});
+ await loadTeam();
+}
+function boot(){
+ if(!FBC.apiKey){ready=true;render();return}
+ firebase.initializeApp(FBC);auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(async u=>{U=u;
+  if(u){try{await pull()}catch(e){console.warn(e);ERR='데이터를 불러오지 못했어요. 네트워크와 Firestore 규칙을 확인해 주세요.'}}
+  else{S=fresh();POOL=[];INV=[];REAL.length=0}
+  ready=true;render()});
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const dist=(a,b)=>Math.hypot(F[a].x-F[b].x,F[a].y-F[b].y);
+
+/* ===== 피드 생성 (진로 R% + 다른 분야 나머지) ===== */
+function gen(){
+ const n=10,k=Math.round(n*S.ratio/100),ok=i=>!S.dismissed[i.id];
+ const mine=shuf(IT.filter(i=>i.f===S.career&&ok(i))).slice(0,k);
+ const pool=shuf(IT.filter(i=>i.f!==S.career&&ok(i)));
+ const cnt=f=>S.explored.filter(x=>x===f).length;
+ pool.sort((a,b)=>cnt(a.f)-cnt(b.f));
+ S.feed=shuf(mine.concat(pool.slice(0,n-mine.length))).map(i=>i.id);
+ save();
+}
+function why(i){
+ if(i.f===S.career)return '내가 고른 진로 분야('+F[i.f].n+')예요.';
+ const ck=new Set(IT.filter(x=>x.f===S.career).flatMap(x=>x.kw).concat(S.interests));
+ const s=i.kw.filter(k=>ck.has(k));
+ return s.length?'평소 안 보던 분야예요. 내 진로와 \''+s[0]+'\'(으)로 이어질 수 있어요.':'평소 안 보던 분야예요. 내 진로와 거리가 '+dist(i.f,S.career).toFixed(1)+'만큼 떨어져 있어요.';
+}
+
+/* ===== 지표 계산 (초안) ===== */
+function words(t,kw){return [...new Set((t+' '+kw).split(/[\s,]+/).map(s=>s.trim()).filter(s=>s.length>1))]}
+function metrics(){
+ const T=S.topic,mine=words(T.t,T.kw);
+ const sim=ALL().map(s=>({t:s.t,sh:s.kw.filter(k=>mine.includes(k))})).filter(x=>x.sh.length);
+ const tg=T.tags;let d=0,c=0;
+ for(let i=0;i<tg.length;i++)for(let j=i+1;j<tg.length;j++){d+=dist(tg[i],tg[j]);c++}
+ const avg=c?d/c:0;
+ let near=[];
+ if(tg.length){const cx=tg.reduce((a,f)=>a+F[f].x,0)/tg.length,cy=tg.reduce((a,f)=>a+F[f].y,0)/tg.length;
+  near=Object.keys(F).filter(f=>!tg.includes(f)).sort((a,b)=>Math.hypot(F[a].x-cx,F[a].y-cy)-Math.hypot(F[b].x-cx,F[b].y-cy)).slice(0,2)}
+ return {mine,sim,tg,avg,near,depth:T.steps.length};
+}
+
+/* ===== 화면 ===== */
+const TABS=[['feed','1 넓히기'],['me','2 내 위치 보기'],['team','3 함께하기(선택)'],['log','기록']];
+function vCfg(){return '<div class="card"><h2>설정이 필요해요</h2><p>index.html 맨 위의 <b>FBC</b>에 Firebase 웹 앱 설정값을 넣어 주세요.</p></div>'}
+function vLogin(){
+ return `<div class="card"><h2>Gardener에 오신 걸 환영해요</h2><p>내가 고른 진로 분야 70%, 평소 접하지 않던 분야 30%로 시야를 넓히는 앱이에요.</p>
+ <h3>이 앱이 모으는 정보</h3><ul><li>프로젝트 주제, 분야 태그, 키워드: 다른 사용자에게는 작성자 없이 주제만 보여요.</li><li>카드 관심 표시, 연결 문장, 설문 답변: 나만 볼 수 있고, 연구 결과를 정리할 때 쓰여요.</li><li>이름, 반, 이메일은 저장하지 않아요. 내 데이터는 언제든 지울 수 있어요.</li></ul>
+ ${JOIN_CODE?'<label for="jc">입장 코드</label><input id="jc" type="text" autocomplete="off">':''}
+ <label style="display:flex;gap:8px;font-weight:400"><input id="cs" type="checkbox" style="margin-top:6px"> 위 내용을 읽고 참여에 동의해요.</label>
+ ${ERR?`<p class="note" role="alert">${ERR}</p>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn" data-a="login" data-v="g">Google로 시작</button><button class="btn ghost" data-a="login" data-v="a">익명으로 시작</button></div>
+ <p class="mu">익명은 이 브라우저에서만 이어져요. 기기를 바꿔도 이어 쓰려면 Google로 시작하세요. Google 계정 정보는 저장하지 않아요.</p></div>`;
+}
+function render(){
+ if(!FBC.apiKey||!ready||!U||!S.consent){$('#nav').style.display='none';$('#view').innerHTML=!FBC.apiKey?vCfg():!ready?'<p class="mu">불러오는 중…</p>':vLogin();return}
+ $('#nav').innerHTML=TABS.map(t=>`<button role="tab" data-a="tab" data-v="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('');
+ $('#view').innerHTML=!S.career?vStart():({feed:vFeed,me:vMe,team:vTeam,log:vLog}[S.tab])();
+ if(!S.career)$('#nav').style.display='none';else $('#nav').style.display='';
+}
+function vStart(){
+ return `<div class="card"><h2>어떤 진로를 탐색하고 있나요?</h2>
+ <p class="mu">고른 분야가 70%, 평소 접하지 않던 분야가 30% 섞여 나와요. 비율은 나중에 바꿀 수 있어요.</p>
+ <div>${Object.keys(F).map(f=>`<button class="chip" data-a="career" data-v="${f}">${F[f].n}</button>`).join('')}</div></div>`;
+}
+function vFeed(){
+ const kws=[...new Set(IT.filter(i=>i.f===S.career||dist(i.f,S.career)<1.3).flatMap(i=>i.kw))].slice(0,14);
+ const cards=S.feed.map(id=>IT[id]).filter(i=>!S.dismissed[i.id]).map(card).join('');
+ return `<div class="card"><div class="row"><h3>내 진로: ${F[S.career].n}</h3><button class="btn ghost sm" data-a="reset">진로 바꾸기</button></div>
+ <label for="rt">진로 ${S.ratio}% : 다른 분야 ${100-S.ratio}%</label>
+ <div class="ratio"><input id="rt" type="range" min="40" max="90" step="10" value="${S.ratio}" data-a="ratio"></div>
+ <p class="mu">AI의 추천은 설정(목적함수)에 따라 달라져요. 비율을 바꿔 결과가 어떻게 달라지는지 직접 확인해 보세요.</p>
+ <h3 style="margin-top:14px">관심 키워드 넓히기</h3>
+ <div>${kws.map(k=>`<button class="chip" data-a="kw" data-v="${esc(k)}" aria-pressed="${S.interests.includes(k)}">${esc(k)}</button>`).join('')}</div></div>
+ <div class="row"><h2 style="flex:1">오늘의 카드</h2><button class="btn ghost sm" data-a="regen">새로 받기</button></div>
+ ${cards||'<p class="mu">카드가 없어요. “새로 받기”를 눌러 보세요.</p>'}`;
+}
+function card(i){
+ const o=i.f!==S.career,lk=S.liked.includes(i.id);
+ return `<div class="card ${o?'other':'mine'}"><span class="tag ${o?'o':''}">${F[i.f].n}</span><h3>${i.t}</h3>
+ <p>${i.d}</p><p class="why">왜 나왔나요? ${why(i)}</p>
+ ${o?`<label for="l${i.id}">내 진로와 이어지는 지점은?</label><textarea id="l${i.id}" data-a="link" data-v="${i.id}" placeholder="한 줄로 써 보세요">${esc(S.links[i.id]||'')}</textarea>`:''}
+ <div class="row" style="margin-top:10px"><button class="btn sm ${lk?'':'ghost'}" data-a="like" data-v="${i.id}" aria-pressed="${lk}">${lk?'♥ 관심 있어요':'♡ 관심 있어요'}</button>
+ <select id="r${i.id}" aria-label="관심 없음 이유" style="width:auto"><option>이미 아는 내용이에요</option><option>흥미가 없어요</option><option>너무 어려워요</option><option>내 진로와 이어지지 않아요</option></select>
+ <button class="btn ghost sm" data-a="dismiss" data-v="${i.id}">관심 없음</button></div></div>`;
+}
+function vMe(){
+ const T=S.topic,m=metrics();
+ const h=`<div class="card"><h2>내 프로젝트 주제</h2>
+ <label for="tt">주제</label><input id="tt" type="text" data-a="tt" value="${esc(T.t)}" placeholder="예: AI 추천이 학생의 진로 시야에 미치는 영향">
+ <label>연결한 분야</label><div>${Object.keys(F).map(f=>`<button class="chip" data-a="tag" data-v="${f}" aria-pressed="${T.tags.includes(f)}">${F[f].n}</button>`).join('')}</div>
+ <label for="tk">키워드 (쉼표나 띄어쓰기로 구분)</label><input id="tk" type="text" data-a="tk" value="${esc(T.kw)}" placeholder="알고리즘, 필터버블, 윤리">
+ <label>한 일 (심화도)</label><div>${STEPS.map((s,i)=>`<button class="chip" data-a="step" data-v="${STEPK[i]}" aria-pressed="${T.steps.includes(STEPK[i])}">${s}</button>`).join('')}</div>
+ <div style="margin-top:12px"><button class="btn" data-a="analyze">내 위치 보기</button></div></div>`;
+ if(!T.t.trim())return h+'<p class="mu">주제를 입력하면 세 지표를 근거와 함께 보여줘요. 점수 하나로 합치지 않아요.</p>';
+ return h+`<div class="card panel">
+ <section class="mrow"><div class="mh"><h3>얼마나 겹쳐요?</h3><span class="mu">중복도</span></div><div>
+  <p class="lead">비슷한 주제 <b>${m.sim.length}개</b> <span class="mu">/ 전체 주제 ${ALL().length}개 중</span></p>
+  <div class="dots">${Array.from({length:Math.min(ALL().length,30)},(_,i)=>`<i class="${i<m.sim.length?'on':''}"></i>`).join('')}</div>
+  ${m.sim.length?'<ul class="plain">'+m.sim.map(x=>`<li>${esc(x.t)} ${x.sh.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</li>`).join('')+'</ul>':'<p class="mu">겹치는 주제가 없어요. 아무도 고르지 않았다는 뜻일 뿐, 좋은 주제라는 뜻은 아니에요.</p>'}</div></section>
+ <section class="mrow"><div class="mh"><h3>얼마나 넓어요?</h3><span class="mu">확장도</span></div><div>
+  <p class="lead"><b>${m.tg.length}개</b> 분야 연결 <span class="mu">· 분야 사이 평균 거리 ${m.avg.toFixed(1)}</span></p>
+  ${fmap(m)}
+  <p class="mu">● 연결함 &nbsp; ◌ 다음에 이어 볼 만한 인접 분야 (${m.near.map(f=>F[f].n).join(', ')||'-'})</p></div></section>
+ <section class="mrow"><div class="mh"><h3>얼마나 깊어요?</h3><span class="mu">심화도</span></div><div>
+  <p class="lead"><b>${m.depth}/4</b> 단계</p>
+  <ol class="steps">${STEPS.map((x,i)=>`<li class="${T.steps.includes(STEPK[i])?'done':''}"><i>${T.steps.includes(STEPK[i])?'✔':''}</i>${x}</li>`).join('')}</ol></div></section></div>
+ <p class="note" style="margin-top:12px">세 가지는 합치지 않아요. 어떻게 고칠지는 근거를 보고 직접 판단하세요.</p>`;
+}
+function fmap(m){
+ const P=f=>[34+F[f].x*78,22+F[f].y*52];
+ const ls=[];for(let i=0;i<m.tg.length;i++)for(let j=i+1;j<m.tg.length;j++){const p=P(m.tg[i]),q=P(m.tg[j]);ls.push(`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--g)" stroke-width="2"/>`)}
+ const ds=Object.keys(F).map(f=>{const p=P(f),on=m.tg.includes(f),nr=m.near.includes(f);
+  return `<circle cx="${p[0]}" cy="${p[1]}" r="${on?9:7}" fill="${on?'var(--g)':'var(--ln)'}" ${nr?'stroke="var(--b)" stroke-width="2" stroke-dasharray="3 2"':''}/><text x="${p[0]}" y="${p[1]+20}" text-anchor="middle" font-size="10" fill="var(--tx)">${F[f].n}</text>`}).join('');
+ return `<svg viewBox="0 0 300 200" width="100%" role="img" aria-label="분야 지도">${ls.join('')}${ds}</svg>`;
+}
+function vTeam(){
+ const base=S.topic.tags.length?S.topic.tags:[S.career],M=S.teamMode,me=U.uid;
+ const c=f=>base.reduce((a,t)=>a+dist(f,t),0)/base.length;
+ const lab=d=>d<1.2?'가까운 분야':d<2?'중간 거리':'먼 분야',fn=f=>(F[f]||{}).n||'';
+ const list=POOL.slice();if(M==='far')list.sort((a,b)=>c(b.f)-c(a.f));if(M==='near')list.sort((a,b)=>c(a.f)-c(b.f));
+ const ms=[['all','전체'],['far','먼 분야부터'],['near','가까운 분야부터']];
+ const inc=INV.filter(i=>i.to===me&&i.status==='pending'),mem=INV.filter(i=>i.status==='accepted');
+ return `<div class="card"><h2>함께하기 (선택)</h2><p class="mu">혼자 해도 되고, 팀은 원할 때만 만들어요. 먼 분야는 새로운 시각을 얻는 한 방법일 뿐이에요. 같이 하고 싶은 친구를 편하게 고르세요. 이름은 보이지 않고 분야만 보여요.</p>
+ <button class="btn sm ${S.pool?'':'ghost'}" data-a="pool">${S.pool?'팀 제안 받는 중 (누르면 비공개)':'나도 팀 제안 받기 (분야만 공개)'}</button></div>
+ ${inc.map(i=>`<div class="card"><b>${esc(i.fromNick)}</b> <span class="tag">${fn(i.fromField)}</span>가 팀을 제안했어요.<div class="row" style="margin-top:8px"><button class="btn sm" data-a="reply" data-v="${i.id}|accepted">수락</button><button class="btn ghost sm" data-a="reply" data-v="${i.id}|declined">거절</button></div></div>`).join('')}
+ ${mem.length?`<div class="card mine"><h3>내 팀</h3><ul>${mem.map(i=>{const o=i.from===me;return `<li>${esc(o?i.toNick:i.fromNick)} <span class="tag">${fn(o?i.toField:i.fromField)}</span></li>`}).join('')}</ul></div>`:''}
+ <div style="margin-top:12px">${ms.map(x=>`<button class="chip" data-a="mode" data-v="${x[0]}" aria-pressed="${M===x[0]}">${x[1]}</button>`).join('')}</div>
+ ${list.length?list.map(x=>{const t=INV.find(i=>i.from===me&&i.to===x.id);return `<div class="card"><div class="row"><span class="tag ${c(x.f)>=2?'o':''}">${fn(x.f)}</span><b style="flex:1">${esc(x.nick)}</b>
+ <button class="btn sm ghost" data-a="invite" data-v="${x.id}" ${t?'disabled':''}>${t?(t.status==='pending'?'제안함':t.status==='accepted'?'팀':'거절됨'):'팀 제안하기'}</button></div>
+ <p class="why">내 주제와 ${lab(c(x.f))} (거리 ${c(x.f).toFixed(1)})</p></div>`}).join(''):'<p class="mu">아직 팀을 원하는 친구가 없어요. 위에서 나를 공개하면 다른 친구가 나를 찾을 수 있어요.</p>'}`;
+}
+function surveyForm(k,l){
+ const v=S.survey[k];
+ return `<div class="card"><h3>${l}</h3><label for="${k}n">내 진로와 다른 분야의 연결점을 몇 개 쓸 수 있나요?</label>
+ <input id="${k}n" type="text" inputmode="numeric" value="${v?esc(v.n):''}">
+ <label for="${k}f">내가 직접 판단했다고 느끼나요? (1~5)</label>
+ <select id="${k}f">${[1,2,3,4,5].map(n=>`<option ${v&&v.f==n?'selected':''}>${n}</option>`).join('')}</select>
+ <div style="margin-top:10px"><button class="btn sm" data-a="survey" data-v="${k}">저장</button> ${v?'<span class="mu">저장됨</span>':''}</div></div>`;
+}
+function stats(){
+ const links=Object.values(S.links).filter(x=>x.trim());
+ const lk=S.liked.map(i=>IT[i]),lo=lk.filter(i=>i.f!==S.career);
+ const ex=new Set(lk.map(i=>i.f).concat(Object.keys(S.links).filter(k=>S.links[k].trim()).map(k=>IT[k].f)));ex.delete(S.career);
+ return {진로:F[S.career]&&F[S.career].n,비율:S.ratio+':'+(100-S.ratio),
+ 관심_표시:lk.length,다른분야_관심_표시:lo.length,
+ 다른분야_클릭비율:lk.length?+(lo.length/lk.length).toFixed(2):0,
+ 탐색한_다른분야_수:ex.size,관심없음:S.dismissed,
+ 연결문장_수:links.length,연결문장_평균길이:links.length?Math.round(links.reduce((a,x)=>a+x.length,0)/links.length):0,
+ 연결문장:S.links,주제_수정횟수:S.hist.filter(h=>h.rev).length,주제_기록:S.hist,
+ 팀_초대:INV.filter(i=>U&&i.from===U.uid).length,설문:S.survey};
+}
+function vLog(){
+ const s=stats();
+ return `<div class="card"><h2>내 기록</h2><p class="mu">가설별 대리 지표를 앱 안에서 바로 셀 수 있어요. 내 기록은 내 계정에만 저장돼요.</p>
+ <ul><li>탐색한 다른 분야: <b>${s.탐색한_다른분야_수}</b>개 (관심 표시 중 다른 분야 카드 비율 ${Math.round(s.다른분야_클릭비율*100)}%)</li>
+ <li>주제를 고쳐 쓴 횟수: <b>${s.주제_수정횟수}</b>번</li>
+ <li>연결 문장: <b>${s.연결문장_수}</b>개 (평균 ${s.연결문장_평균길이}자)</li>
+ <li>팀 제안: <b>${INV.filter(i=>i.from===U.uid).length}</b>건 (선택)</li></ul></div>
+ ${surveyForm('pre','사용 전 질문')}${surveyForm('post','사용 후 질문')}
+ <div class="row"><button class="btn" data-a="export">JSON으로 내려받기</button><button class="btn ghost" data-a="logout">로그아웃</button><button class="btn ghost" data-a="del">내 데이터 삭제</button></div>
+ <p class="mu">내려받은 파일에는 이름이 없어요.</p>`;
+}
+
+/* ===== 이벤트 ===== */
+const V=document;
+V.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
+ const a=b.dataset.a,v=b.dataset.v;
+ const tog=(arr,x)=>{const i=arr.indexOf(x);i<0?arr.push(x):arr.splice(i,1)};
+ if(a==='tab')S.tab=v;
+ else if(a==='career'){S.career=v;gen()}
+ else if(a==='reset'){S.career='';S.feed=[]}
+ else if(a==='regen')gen();
+ else if(a==='kw')tog(S.interests,v);
+ else if(a==='like')tog(S.liked,+v);
+ else if(a==='mode')S.teamMode=v;
+ else if(a==='dismiss'){S.dismissed[v]=$('#r'+v).value;S.feed=S.feed.filter(x=>x!=v);S.liked=S.liked.filter(x=>x!=v)}
+ else if(a==='tag')tog(S.topic.tags,v);
+ else if(a==='step')tog(S.topic.steps,v);
+ else if(a==='analyze'){
+  const m=metrics(),T=S.topic,key=JSON.stringify([T.t,T.tags,T.kw,T.steps]),p=S.hist[S.hist.length-1];
+  if(!p||p.key!==key)S.hist.push({key,t:T.t,tags:T.tags.slice(),ext:m.tg.length,dep:m.depth,rev:!!p});
+  pubTopic();
+ }
+
+ else if(a==='login'){
+  if(!$('#cs').checked){ERR='참여 동의에 체크해 주세요.';render();return}
+  if(JOIN_CODE&&$('#jc').value.trim()!==JOIN_CODE){ERR='입장 코드가 맞지 않아요.';render();return}
+  ERR='';PEND=true;
+  try{await(v==='g'?auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()):auth.signInAnonymously());U=auth.currentUser;await pull()}catch(err){console.warn(err);ERR='로그인에 실패했어요. 다시 시도해 주세요.'}
+  render();return}
+ else if(a==='logout'){await auth.signOut();return}
+ else if(a==='del'){
+  if(!confirm('내 기록과 공개한 주제를 모두 지우고 로그아웃할까요? 되돌릴 수 없어요.'))return;
+  try{await Promise.all(['users/','topics/','pool/'].map(p=>db.doc(p+U.uid).delete()));try{await U.delete()}catch(x){}}catch(err){console.warn(err)}
+  await auth.signOut();return}
+ else if(a==='pool'){S.pool=!S.pool;try{await(S.pool?db.doc('pool/'+U.uid).set({nick:S.nick,f:S.career,at:Date.now()}):db.doc('pool/'+U.uid).delete());await loadTeam()}catch(err){console.warn(err)}}
+ else if(a==='invite'){const p=POOL.find(x=>x.id===v);
+  try{if(p&&!INV.some(i=>i.from===U.uid&&i.to===v)){await db.collection('invites').add({from:U.uid,to:v,fromNick:S.nick,fromField:S.career,toNick:p.nick,toField:p.f,status:'pending',at:Date.now()});await loadTeam()}}catch(err){console.warn(err)}}
+ else if(a==='reply'){const x=v.split('|');try{await db.doc('invites/'+x[0]).update({status:x[1]});await loadTeam()}catch(err){console.warn(err)}}
+ else if(a==='survey')S.survey[v]={n:$('#'+v+'n').value,f:$('#'+v+'f').value};
+ else if(a==='export'){
+  const u=URL.createObjectURL(new Blob([JSON.stringify(stats(),null,2)],{type:'application/json'}));
+  const l=document.createElement('a');l.href=u;l.download='gardener-record.json';l.click();URL.revokeObjectURL(u);return;
+ }
+ else if(a==='wipe'){if(!confirm('기록을 모두 지울까요?'))return;S=JSON.parse(JSON.stringify(D0))}
+ save();render();
+});
+V.addEventListener('input',e=>{
+ const t=e.target,a=t.dataset.a;if(!a)return;
+ if(a==='link')S.links[t.dataset.v]=t.value;
+ else if(a==='tt')S.topic.t=t.value;
+ else if(a==='tk')S.topic.kw=t.value;
+ else if(a==='ratio'){S.ratio=+t.value;gen();save();render();return}
+ save();
+});
+V.addEventListener('change',e=>{if(e.target.dataset.a==='tt'||e.target.dataset.a==='tk'){render()}});
+render();boot();
+</script>
+</body>
+</html>

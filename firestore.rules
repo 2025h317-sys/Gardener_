@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth != null; }
+    function own(u) { return me() && request.auth.uid == u; }
+
+    // 내 기록: 나만 읽고 쓴다
+    match /users/{u} { allow read, write: if own(u); }
+
+    // 공개 주제: 로그인한 사람이 읽고, 본인 것만 쓴다 (작성자 정보 없음)
+    match /topics/{u} {
+      allow read: if me();
+      allow delete: if own(u);
+      allow create, update: if own(u)
+        && request.resource.data.keys().hasOnly(['t','tags','kw','steps','at'])
+        && request.resource.data.t is string && request.resource.data.t.size() < 200;
+    }
+
+    // 팀 제안을 받겠다고 공개한 사람 (별명과 분야만)
+    match /pool/{u} {
+      allow read: if me();
+      allow delete: if own(u);
+      allow create, update: if own(u)
+        && request.resource.data.keys().hasOnly(['nick','f','at']);
+    }
+
+    // 팀 제안: 보낸 사람과 받는 사람만 본다
+    match /invites/{i} {
+      allow create: if me() && request.resource.data.from == request.auth.uid;
+      allow read: if me() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow update: if me() && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if me() && resource.data.from == request.auth.uid;
+    }
+  }
+}
