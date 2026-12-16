@@ -72,7 +72,12 @@ ul{padding-left:1.2rem;margin:.4rem 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ===== 배포 설정: Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 값을 넣으세요 ===== */
-const FBC={apiKey:"",authDomain:"",projectId:"",appId:""};
+const FBC={
+  apiKey:"AIzaSyAEMfq6qlBvPXNhfBCSs0xaJ5_ZlIqzCEs",
+  authDomain:"gardener-b247d.firebaseapp.com",
+  projectId:"gardener-b247d",
+  appId:"1:130746861711:web:f845c0a7288b3c911bc8fa"
+};
 const JOIN_CODE=""; // 입장 코드. 비워 두면 코드 없이 입장
 let U=null,auth,db,ready=false,ERR='',PEND=false,POOL=[],INV=[];const REAL=[];
 /* ===== 데이터 ===== */
