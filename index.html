@@ -58,6 +58,9 @@ ul{padding-left:1.2rem;margin:.4rem 0}
 .steps{list-style:none;display:flex;gap:6px;padding:0;margin:6px 0;flex-wrap:wrap}.steps li{flex:1;min-width:110px;padding:8px;border:1px solid var(--ln);border-radius:10px;font-size:.9rem;color:var(--mu)}
 .steps li.done{background:var(--gs);border-color:var(--g);color:var(--tx)}.steps i{display:inline-block;width:18px;font-style:normal;color:var(--g)}
 @media(max-width:560px){.mrow{grid-template-columns:1fr;gap:6px}.mh{flex-direction:row;gap:8px;align-items:baseline}}
+
+.case{padding:12px 0;border-top:1px solid var(--ln)}.case:first-of-type{border-top:0}.case p{margin:4px 0}
+.review{margin-top:12px;padding:12px;border:1px solid var(--ln);border-radius:10px}.review h4{margin:0 0 4px;font-family:"Gowun Batang",serif}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
 </style>
 </head>
@@ -128,7 +131,7 @@ const STEPS=['근거 자료 찾기','인터뷰','실험·조사','결과 정리'
 const STEPK=['근거','인터뷰','실험','정리'];
 
 /* ===== 상태 ===== */
-const D0={career:'',ratio:70,interests:[],feed:[],opened:[],clicks:{all:0,other:0},explored:[],links:{},dismissed:{},
+const D0={career:'',ratio:70,interests:[],feed:[],opened:[],clicks:{all:0,other:0},explored:[],links:{},reviews:{},ideas:{},dismissed:{},
  topic:{t:'',tags:[],kw:'',steps:[]},hist:[],team:[],survey:{pre:null,post:null},tab:'feed',open:{},liked:[],teamMode:'all',consent:false,nick:'',pool:false};
 const fresh=()=>JSON.parse(JSON.stringify(D0));
 let S=fresh(),tm;
@@ -196,11 +199,11 @@ function metrics(){
 }
 
 /* ===== 화면 ===== */
-const TABS=[['feed','1 넓히기'],['me','2 내 위치 보기'],['team','3 함께하기(선택)'],['log','기록']];
+const TABS=[['feed','1 넓히기'],['me','2 내 위치 보기'],['team','3 함께하기(선택)'],['log','아이디어 보관함']];
 function vCfg(){return '<div class="card"><h2>설정이 필요해요</h2><p>index.html 맨 위의 <b>FBC</b>에 Firebase 웹 앱 설정값을 넣어 주세요.</p></div>'}
 function vLogin(){
  return `<div class="card"><h2>Gardener에 오신 걸 환영해요</h2><p>내가 고른 진로 분야 70%, 평소 접하지 않던 분야 30%로 시야를 넓히는 앱이에요.</p>
- <h3>이 앱이 모으는 정보</h3><ul><li>프로젝트 주제, 분야 태그, 키워드: 다른 사용자에게는 작성자 없이 주제만 보여요.</li><li>카드 관심 표시, 연결 문장, 설문 답변: 나만 볼 수 있고, 연구 결과를 정리할 때 쓰여요.</li><li>이름, 반, 이메일은 저장하지 않아요. 내 데이터는 언제든 지울 수 있어요.</li></ul>
+ <h3>이 앱이 모으는 정보</h3><ul><li>프로젝트 주제, 분야 태그, 키워드: 다른 사용자에게는 작성자 없이 주제만 보여요.</li><li>카드 관심 표시, 연결 문장, 나만의 확장 아이디어: 나만 볼 수 있어요.</li><li>이름, 반, 이메일은 저장하지 않아요. 내 데이터는 언제든 지울 수 있어요.</li></ul>
  ${JOIN_CODE?'<label for="jc">입장 코드</label><input id="jc" type="text" autocomplete="off">':''}
  <label style="display:flex;gap:8px;font-weight:400"><input id="cs" type="checkbox" style="margin-top:6px"> 위 내용을 읽고 참여에 동의해요.</label>
  ${ERR?`<p class="note" role="alert">${ERR}</p>`:''}
@@ -221,17 +224,10 @@ function vStart(){
 function vFeed(){
  const kws=[...new Set(IT.filter(i=>i.f===S.career||dist(i.f,S.career)<1.3).flatMap(i=>i.kw))].slice(0,14);
  const cards=S.feed.map(id=>IT[id]).filter(i=>!S.dismissed[i.id]).map(card).join('');
- const examples=SETEUK_CASES.filter(x=>x.fields.includes(S.career));
-const caseSection=`<div class="card">
- <h2>내 진로 분야의 교과 세특 우수사례</h2>
-<p class="mu">희망 분야와 관련된 교과 세특 사례를 참고해 탐구 활동의 구성과 교과 연계 방식을 살펴보세요.</p>
- ${examples.length?examples.map(x=>`
-  <div class="mrow">
-   <h3>${esc(x.subject)} · ${esc(x.title)}</h3>
-   <p>${esc(x.summary)}</p>
-   <p class="mu">출처: ${esc(x.source)}</p>
-  </div>`).join(''):'<p class="mu">현재 등록된 사례가 없습니다.</p>'}
- </div>`;
+ const examples=(typeof SETEUK_CASES!=='undefined'?SETEUK_CASES:[]).filter(x=>x.fields.includes(S.career));
+ const caseSection=`<div class="card"><h2>내 진로 분야의 교과 세특 우수사례</h2>
+ <p class="mu">희망 분야와 관련된 교과 세특 사례를 참고해 탐구 활동의 구성과 교과 연계 방식을 살펴보세요.</p>
+ ${examples.length?examples.map(x=>`<div class="case"><h3>${esc(x.subject)} · ${esc(x.title)}</h3><p>${esc(x.summary)}</p><p class="mu">출처: ${esc(x.source)}</p></div>`).join(''):'<p class="mu">현재 등록된 사례가 없습니다.</p>'}</div>`;
  return `<div class="card"><div class="row"><h3>내 진로: ${F[S.career].n}</h3><button class="btn ghost sm" data-a="reset">진로 바꾸기</button></div>
  <label for="rt">진로 ${S.ratio}% : 다른 분야 ${100-S.ratio}%</label>
  <div class="ratio"><input id="rt" type="range" min="40" max="90" step="10" value="${S.ratio}" data-a="ratio"></div>
@@ -243,9 +239,13 @@ const caseSection=`<div class="card">
  ${cards||'<p class="mu">카드가 없어요. “새로 받기”를 눌러 보세요.</p>'}`;
 }
 function card(i){
- const o=i.f!==S.career,lk=S.liked.includes(i.id);
+ const o=i.f!==S.career,lk=S.liked.includes(i.id),idea=(S.ideas||{})[i.id]||{};
  return `<div class="card ${o?'other':'mine'}"><span class="tag ${o?'o':''}">${F[i.f].n}</span><h3>${i.t}</h3>
- <p>${i.d}</p><p class="why">왜 나왔나요? ${why(i)}</p>
+ <p>${i.d}</p><p class="why">추천 이유: ${why(i)}</p>
+ <div class="review"><h4>나만의 확장 아이디어</h4>
+  <p class="mu">이 주제를 보고 새롭게 해보고 싶은 탐구, 다른 분야와의 연결, 발전시켜 보고 싶은 질문을 자유롭게 적어 보세요. 입력한 내용은 아이디어 보관함에 자동 저장돼요.</p>
+  <label for="idea${i.id}">내가 해보고 싶은 것</label>
+  <textarea id="idea${i.id}" data-a="idea" data-v="${i.id}" placeholder="예: 이 주제를 다른 분야의 개념과 연결해 이런 방식으로 탐구해 보고 싶다.">${esc(idea.text||'')}</textarea></div>
  ${o?`<label for="l${i.id}">내 진로와 이어지는 지점은?</label><textarea id="l${i.id}" data-a="link" data-v="${i.id}" placeholder="한 줄로 써 보세요">${esc(S.links[i.id]||'')}</textarea>`:''}
  <div class="row" style="margin-top:10px"><button class="btn sm ${lk?'':'ghost'}" data-a="like" data-v="${i.id}" aria-pressed="${lk}">${lk?'♥ 관심 있어요':'♡ 관심 있어요'}</button>
  <select id="r${i.id}" aria-label="관심 없음 이유" style="width:auto"><option>이미 아는 내용이에요</option><option>흥미가 없어요</option><option>너무 어려워요</option><option>내 진로와 이어지지 않아요</option></select>
@@ -297,14 +297,6 @@ function vTeam(){
  <button class="btn sm ghost" data-a="invite" data-v="${x.id}" ${t?'disabled':''}>${t?(t.status==='pending'?'제안함':t.status==='accepted'?'팀':'거절됨'):'팀 제안하기'}</button></div>
  <p class="why">내 주제와 ${lab(c(x.f))} (거리 ${c(x.f).toFixed(1)})</p></div>`}).join(''):'<p class="mu">아직 팀을 원하는 친구가 없어요. 위에서 나를 공개하면 다른 친구가 나를 찾을 수 있어요.</p>'}`;
 }
-function surveyForm(k,l){
- const v=S.survey[k];
- return `<div class="card"><h3>${l}</h3><label for="${k}n">내 진로와 다른 분야의 연결점을 몇 개 쓸 수 있나요?</label>
- <input id="${k}n" type="text" inputmode="numeric" value="${v?esc(v.n):''}">
- <label for="${k}f">내가 직접 판단했다고 느끼나요? (1~5)</label>
- <select id="${k}f">${[1,2,3,4,5].map(n=>`<option ${v&&v.f==n?'selected':''}>${n}</option>`).join('')}</select>
- <div style="margin-top:10px"><button class="btn sm" data-a="survey" data-v="${k}">저장</button> ${v?'<span class="mu">저장됨</span>':''}</div></div>`;
-}
 function stats(){
  const links=Object.values(S.links).filter(x=>x.trim());
  const lk=S.liked.map(i=>IT[i]),lo=lk.filter(i=>i.f!==S.career);
@@ -314,25 +306,27 @@ function stats(){
  다른분야_클릭비율:lk.length?+(lo.length/lk.length).toFixed(2):0,
  탐색한_다른분야_수:ex.size,관심없음:S.dismissed,
  연결문장_수:links.length,연결문장_평균길이:links.length?Math.round(links.reduce((a,x)=>a+x.length,0)/links.length):0,
- 연결문장:S.links,주제_수정횟수:S.hist.filter(h=>h.rev).length,주제_기록:S.hist,
+ 연결문장:S.links,나만의_확장_아이디어:S.ideas,주제_수정횟수:S.hist.filter(h=>h.rev).length,주제_기록:S.hist,
  팀_초대:INV.filter(i=>U&&i.from===U.uid).length,설문:S.survey};
 }
 function vLog(){
- const s=stats();
- return `<div class="card"><h2>내 기록</h2><p class="mu">가설별 대리 지표를 앱 안에서 바로 셀 수 있어요. 내 기록은 내 계정에만 저장돼요.</p>
- <ul><li>탐색한 다른 분야: <b>${s.탐색한_다른분야_수}</b>개 (관심 표시 중 다른 분야 카드 비율 ${Math.round(s.다른분야_클릭비율*100)}%)</li>
- <li>주제를 고쳐 쓴 횟수: <b>${s.주제_수정횟수}</b>번</li>
- <li>연결 문장: <b>${s.연결문장_수}</b>개 (평균 ${s.연결문장_평균길이}자)</li>
- <li>팀 제안: <b>${INV.filter(i=>i.from===U.uid).length}</b>건 (선택)</li></ul></div>
- ${surveyForm('pre','사용 전 질문')}${surveyForm('post','사용 후 질문')}
+ const items=Object.entries(S.ideas||{}).filter(([id,x])=>x&&String(x.text||'').trim()).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+ return `<div class="card"><h2>나만의 아이디어 보관함</h2>
+ <p class="mu">추천 주제를 보고 떠올린 나만의 탐구 방향과 질문을 모아두는 공간이에요. 카드를 수정하면 이곳에도 자동으로 반영돼요.</p>
+ <h3>저장한 아이디어 ${items.length}개</h3>
+ ${items.length?items.map(([id,x])=>`<div class="card"><span class="tag">${esc(x.field||'분야 미상')}</span><h3>${esc(x.sourceTitle||'원본 주제')}</h3>
+ <label for="savedIdea${esc(id)}">나의 확장 아이디어</label>
+ <textarea id="savedIdea${esc(id)}" data-a="idea" data-v="${esc(id)}">${esc(x.text)}</textarea>
+ <div class="row"><span class="mu">${x.updatedAt?new Date(x.updatedAt).toLocaleString('ko-KR')+' 수정':''}</span><button class="btn ghost sm" data-a="idea-delete" data-v="${esc(id)}">삭제</button></div></div>`).join(''):'<p class="mu">아직 저장한 아이디어가 없어요. 추천 카드에서 생각을 적어 보세요.</p>'}
+ </div>
  <div class="row"><button class="btn" data-a="export">JSON으로 내려받기</button><button class="btn ghost" data-a="logout">로그아웃</button><button class="btn ghost" data-a="del">내 데이터 삭제</button></div>
- <p class="mu">내려받은 파일에는 이름이 없어요.</p>`;
+ <p class="mu">아이디어는 내 계정에 저장돼요.</p>`;
 }
 
 /* ===== 이벤트 ===== */
 const V=document;
 V.addEventListener('click',async e=>{
- const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
+ const b=e.target.closest('[data-a]');if(!b||['INPUT','TEXTAREA','SELECT','OPTION'].includes(b.tagName))return;
  const a=b.dataset.a,v=b.dataset.v;
  const tog=(arr,x)=>{const i=arr.indexOf(x);i<0?arr.push(x):arr.splice(i,1)};
  if(a==='tab')S.tab=v;
@@ -366,7 +360,7 @@ V.addEventListener('click',async e=>{
  else if(a==='invite'){const p=POOL.find(x=>x.id===v);
   try{if(p&&!INV.some(i=>i.from===U.uid&&i.to===v)){await db.collection('invites').add({from:U.uid,to:v,fromNick:S.nick,fromField:S.career,toNick:p.nick,toField:p.f,status:'pending',at:Date.now()});await loadTeam()}}catch(err){console.warn(err)}}
  else if(a==='reply'){const x=v.split('|');try{await db.doc('invites/'+x[0]).update({status:x[1]});await loadTeam()}catch(err){console.warn(err)}}
- else if(a==='survey')S.survey[v]={n:$('#'+v+'n').value,f:$('#'+v+'f').value};
+ else if(a==='idea-delete'){if(!confirm('이 아이디어를 삭제할까요?'))return;delete S.ideas[v]}
  else if(a==='export'){
   const u=URL.createObjectURL(new Blob([JSON.stringify(stats(),null,2)],{type:'application/json'}));
   const l=document.createElement('a');l.href=u;l.download='gardener-record.json';l.click();URL.revokeObjectURL(u);return;
@@ -376,7 +370,16 @@ V.addEventListener('click',async e=>{
 });
 V.addEventListener('input',e=>{
  const t=e.target,a=t.dataset.a;if(!a)return;
- if(a==='link')S.links[t.dataset.v]=t.value;
+ if(a==='idea'){
+  const id=t.dataset.v,text=t.value.trim();
+  S.ideas=S.ideas||{};
+  if(!text)delete S.ideas[id];
+  else{
+   const item=IT[id]||{};
+   S.ideas[id]={text,sourceTitle:item.t||'추천 주제',field:item.f&&F[item.f]?F[item.f].n:'',updatedAt:Date.now()};
+  }
+ }
+ else if(a==='link')S.links[t.dataset.v]=t.value;
  else if(a==='tt')S.topic.t=t.value;
  else if(a==='tk')S.topic.kw=t.value;
  else if(a==='ratio'){S.ratio=+t.value;gen();save();render();return}
